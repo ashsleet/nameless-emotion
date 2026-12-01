@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이름 없는 감정</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap');
+:root{
+  --desk:#e9e3d6; --paper:#fbf8f0; --ink:#2e2c29; --pencil:#4a4744; --muted:#7b766d; --line:#b9b2a4; --rule:#ece6d9; --rule-in:rgba(176,160,128,.28);
+  --red:#b3443a; --red-bg:rgba(179,68,58,.09); --green:#4c7650; --green-bg:rgba(76,118,80,.10); --card:#fffdf7;
+  --hl:rgba(255,222,110,.6);
+  --hand:"Nanum Pen Script","Gaegu",cursive;
+  --body:"Gowun Batang","Nanum Myeongjo","AppleMyungjo","Batang",serif;
+  --sketch:255px 14px 225px 14px / 14px 225px 14px 255px;
+  --sketch2:14px 225px 14px 255px / 255px 14px 225px 14px;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--body);line-height:1.75;-webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:break-word;
+  background:var(--desk);
+  background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:5px 5px}
+.serif{font-family:var(--hand)}
+
+/* 편지지 */
+.wrap{max-width:880px;margin:22px auto 60px;padding:22px 30px 60px 62px;position:relative;min-height:calc(100vh - 82px);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(90deg,transparent 44px,rgba(179,68,58,.35) 44px,rgba(179,68,58,.35) 45.5px,transparent 45.5px),
+    repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px);
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 12px 30px rgba(60,50,30,.10);
+  border-radius:3px}
+.wrap::before{content:"";position:absolute;top:-10px;left:50%;width:120px;height:26px;transform:translateX(-50%) rotate(-2deg);
+  background:rgba(235,226,200,.75);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+@media(max-width:600px){
+  .wrap{margin:0;padding:18px 16px 60px 30px;border-radius:0;min-height:100vh;
+    background-image:linear-gradient(90deg,transparent 18px,rgba(179,68,58,.35) 18px,rgba(179,68,58,.35) 19.5px,transparent 19.5px),
+      repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px)}
+  .wrap::before{display:none}
+}
+
+/* 상단 */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px;margin-bottom:22px;
+  border-bottom:1.5px dashed var(--line)}
+.logo{font-family:var(--hand);font-size:30px;line-height:1;white-space:nowrap;flex-shrink:0}
+@media(max-width:420px){.logo{font-size:24px}.progress span{width:16px}.top{gap:8px}}
+.x{color:var(--red);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.progress{display:flex;gap:7px}
+.progress span{width:26px;height:4px;border-radius:2px;background:var(--rule);transform:rotate(-2deg)}
+.progress span:nth-child(even){transform:rotate(2deg)}
+.progress span.on{background:var(--pencil)}
+
+/* 화면 */
+h1,h2,h3,.overlay .big,.overlay .sub,.lead{text-wrap:balance}
+.screen{display:none}
+.screen.active{display:block;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-family:var(--hand);font-weight:400;font-size:clamp(64px,13vw,104px);line-height:.95;margin:26px 0 12px;letter-spacing:-.01em}
+h2{font-family:var(--hand);font-weight:400;font-size:clamp(34px,6vw,44px);margin:0 0 6px;line-height:1.15}
+h3{font-family:var(--hand);font-weight:400;font-size:27px;margin:0 0 6px;line-height:1.2}
+.step-label{font-family:var(--hand);font-size:23px;color:var(--red);margin-bottom:0;transform:rotate(-1deg);display:inline-block}
+.lead{color:#5f5a52;margin:0 0 16px}
+.small{font-size:14px;color:var(--muted)}
+.credit{font-family:var(--hand);font-size:22px;color:var(--muted)}
+
+/* 손으로 그린 상자 */
+.box{background:#fffdf7;border:1.6px solid var(--pencil);border-radius:var(--sketch);
+  padding:16px 20px;margin:16px 0;box-shadow:2px 3px 0 rgba(74,71,68,.10)}
+.box:nth-of-type(even){border-radius:var(--sketch2)}
+.box.soft{background:transparent;border:1.4px dashed var(--line);box-shadow:none}
+.box ul,.box ol{margin:6px 0 0;padding-left:20px}
+.box li{margin:3px 0}
+
+/* 입력 (줄 노트) */
+textarea,input[type=text]{width:100%;font-family:var(--body);font-size:16px;color:var(--ink);outline:none;
+  border:1.6px solid var(--pencil);border-radius:var(--sketch2);transition:border-color .2s,box-shadow .2s}
+input[type=text]{background:#fffdf7;padding:10px 14px}
+textarea{min-height:210px;resize:vertical;padding:6px 16px 10px;line-height:34px;
+  background-color:#fffdf7;background-image:repeating-linear-gradient(transparent 0 33px,var(--rule-in) 33px 34px);
+  background-attachment:local;background-position:0 6px}
+textarea:focus,input[type=text]:focus{box-shadow:3px 4px 0 rgba(74,71,68,.16)}
+textarea.bad,input.bad{border-color:var(--red)}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-top:6px}
+.field-label{font-family:var(--hand);font-size:22px;margin:14px 0 4px;display:block;line-height:1.1}
+
+/* 버튼 */
+button{font-family:var(--hand);font-size:25px;line-height:1;cursor:pointer;padding:11px 26px 9px;
+  background:var(--ink);color:var(--paper);border:2px solid var(--ink);border-radius:var(--sketch);
+  box-shadow:2px 3px 0 rgba(0,0,0,.18);transition:transform .12s,box-shadow .12s,opacity .2s}
+button:hover:not(:disabled){transform:rotate(-1deg) translateY(-1px)}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:1px 1px 0 rgba(0,0,0,.18)}
+button:disabled{opacity:.3;cursor:not-allowed}
+button:focus-visible{outline:2.5px dashed var(--red);outline-offset:4px}
+button.ghost{background:transparent;color:var(--ink);border-radius:var(--sketch2)}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.hint{font-family:var(--hand);font-size:21px;color:var(--red);flex:1;min-width:180px;text-align:right}
+
+/* 칩 (쪽지) */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 12px;font-size:15px;
+  background:#fffdf7;border:1.3px solid var(--pencil);border-radius:var(--sketch2)}
+.chip.ban{color:var(--red);border-color:var(--red);background:var(--red-bg)}
+.chip.ban .w{text-decoration:line-through;text-decoration-thickness:1.6px}
+.chip.hit{background:var(--red);border-color:var(--red);color:#fff}
+.chip.ok{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.chip .new{font-family:var(--hand);font-size:16px;line-height:1;color:var(--ink);background:var(--hl);padding:0 5px;text-decoration:none;transform:rotate(-3deg)}
+
+/* 미리보기 */
+.preview{white-space:pre-wrap;word-break:break-word;background:#fffdf7;border:1.4px dashed var(--line);border-radius:var(--sketch);
+  padding:10px 16px;min-height:52px;font-size:15.5px;line-height:1.9}
+.preview.empty{color:#aba497}
+mark{background:var(--red-bg);color:var(--red);font-weight:700;text-decoration:underline wavy var(--red);
+  text-decoration-thickness:1.4px;text-underline-offset:4px;padding:0 1px}
+mark.soft{background:var(--hl);color:inherit;font-weight:400;text-decoration:none;border-radius:2px}
+.status{font-family:var(--hand);font-size:21px;line-height:1.3;margin-top:8px}
+.status.bad{color:var(--red)} .status.good{color:var(--green)} .status.warn{color:#8a6a00}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+.pane-title{font-family:var(--hand);font-size:22px;color:var(--muted);margin-bottom:4px}
+.textblock{white-space:pre-wrap;word-break:break-word;font-size:15.5px;line-height:1.85}
+details{margin-top:10px}
+summary{cursor:pointer;font-family:var(--hand);font-size:21px;color:var(--muted)}
+
+/* 카드: 봉투 → 편지 */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 6px}
+@media(max-width:560px){.cards{gap:9px}}
+.c{aspect-ratio:3/4;perspective:900px;cursor:pointer;display:block;width:100%;margin:0;padding:0;border:none;background:none;
+  color:var(--ink);font:inherit;border-radius:8px;box-shadow:none}
+.c:nth-child(odd){transform:rotate(-1.2deg)} .c:nth-child(even){transform:rotate(1deg)}
+.c:hover:not(:disabled):not(.flip){transform:translateY(-4px) rotate(0)}
+.c:focus-visible{outline:2.5px dashed var(--red);outline-offset:4px}
+.c:disabled{opacity:.25;cursor:default}
+.c .in{display:block;position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.c.flip .in{transform:rotateY(180deg)}
+.c .f,.c .b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.6px solid var(--pencil)}
+.c .f{background-color:#f3ecdc;border-radius:var(--sketch2);
+  background-image:linear-gradient(to bottom right,transparent calc(50% - 1px),var(--pencil) calc(50% - 1px),var(--pencil) 50%,transparent 50%),
+                   linear-gradient(to bottom left,transparent calc(50% - 1px),var(--pencil) calc(50% - 1px),var(--pencil) 50%,transparent 50%);
+  background-size:100% 50%;background-repeat:no-repeat}
+.c .seal{width:38px;height:38px;border-radius:50%;background:var(--red);color:var(--paper);font-family:var(--hand);font-size:26px;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(179,68,58,.25);transform:rotate(-8deg)}
+.c .b{background-color:#fffdf7;transform:rotateY(180deg);border-radius:var(--sketch);
+  background-image:repeating-linear-gradient(transparent 0 19px,var(--rule) 19px 20px);
+  font-family:var(--hand);font-size:clamp(26px,5.5vw,38px)}
+
+/* 규칙 변경 쪽지 */
+.overlay{position:fixed;inset:0;background:rgba(233,227,214,.94);color:var(--ink);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  z-index:50;padding:26px 18px;text-align:center}
+.overlay.show{display:flex;animation:fade .3s}
+.overlay .inner{max-width:540px;width:100%;margin:auto;position:relative;background-color:#fffdf7;
+  border:1.8px solid var(--pencil);border-radius:var(--sketch);padding:38px 26px 30px;transform:rotate(-1deg);
+  box-shadow:4px 6px 0 rgba(74,71,68,.12),0 18px 40px rgba(60,50,30,.12)}
+.overlay .inner::before{content:"";position:absolute;top:-12px;left:50%;width:110px;height:24px;transform:translateX(-50%) rotate(3deg);
+  background:rgba(235,226,200,.85);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.overlay .tag{font-family:var(--hand);font-size:22px;color:var(--muted);margin-bottom:6px}
+.overlay .big{font-family:var(--hand);font-size:clamp(36px,7vw,50px);font-weight:400;margin:0 0 10px;line-height:1.15;white-space:pre-line}
+.overlay .sub{color:var(--muted);margin:0 0 20px;font-size:15px}
+.overlay .chips{justify-content:center;margin-bottom:24px}
+.overlay .chip,.overlay .chip.ban{font-size:16px;padding:3px 14px}
+
+/* 장면 재료 */
+.mat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:620px){.mat{grid-template-columns:1fr}}
+.mat label{font-family:var(--hand);font-size:22px;display:block;margin-bottom:2px;line-height:1.1}
+.mat .ex{font-family:var(--body);font-size:13px;color:var(--muted)}
+.check{list-style:none;padding:0;margin:10px 0 0;font-size:14.5px;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+@media(max-width:620px){.check{grid-template-columns:1fr}}
+.check li{color:var(--muted)}
+.check li::before{content:"☐ ";font-size:16px}
+.check li.ok{color:var(--green);font-weight:700}
+.check li.ok::before{content:"☑ "}
+.check label.manual{display:block;font-weight:400;color:var(--muted);margin:2px 0 4px 20px;font-size:13px;cursor:pointer}
+.check li.ok label.manual{color:var(--green)}
+
+/* 문장 고르기 */
+.sent{display:block;width:100%;text-align:left;font-family:var(--body);font-size:15.5px;line-height:1.7;font-weight:400;
+  background:#fffdf7;color:var(--ink);border:1.4px solid var(--line);border-radius:var(--sketch2);margin:7px 0;padding:9px 14px;box-shadow:none}
+.sent:hover:not(:disabled){transform:none;border-color:var(--pencil)}
+.sent.sel{border-color:var(--ink);background:var(--hl);font-weight:700}
+
+/* 결과 */
+.final{white-space:pre-wrap;word-break:break-word;font-size:15.5px;line-height:1.85;max-height:440px;overflow:auto;padding:16px 20px;
+  background-color:#fffdf7;border:1.6px solid var(--pencil);border-radius:var(--sketch)}
+.ex-line{margin:6px 0 0;line-height:1.7}
+.copied{font-family:var(--hand);font-size:21px;color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="logo" id="logo">이름 없는 감정</div>
+    <div class="top-right">
+      <div class="progress" id="progress"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <!-- 첫 화면 -->
+  <section class="screen active" id="s-intro">
+    <h1>이름 없는<br>감정</h1>
+    <p class="lead">하나의 감정을 여러 번 다시 써 보는 30분 개인형 게임</p>
+
+    <div class="box">
+      <h3>이렇게 진행돼요</h3>
+      <ul>
+        <li>모두 5단계이고, 약 28분이 걸려요.</li>
+        <li>단계마다 직접 글을 써야 다음으로 넘어갈 수 있어요.</li>
+        <li>중간에 <b>규칙이 몇 번 바뀌어요.</b> 무엇이 바뀌는지는 그때 알려 드려요.</li>
+        <li>단계마다 예상 시간이 적혀 있어요. 시간을 참고해서 마무리하면 돼요.</li>
+        <li>꼭 내 경험이 아니어도 괜찮아요. <b>상상해서 써도 돼요.</b></li>
+        <li>마지막에 쓴 글은 복사해서 과제 게시판에 제출해요.</li>
+      </ul>
+    </div>
+    <p class="small">게임 도중에 새로고침하거나 창을 닫으면 쓴 글이 사라져요.</p>
+
+    <div class="actions">
+      <span class="credit" id="credit-intro"></span>
+      <button id="btn-start">시작하기</button>
+    </div>
+  </section>
+
+  <!-- 1단계 -->
+  <section class="screen" id="s-1">
+    <div class="step-label">1단계 · 자유롭게 쓰기 · 약 5분</div>
+    <h2 id="s1-title">감정 카드 한 장을 뽑으세요</h2>
+    <p class="lead" id="s1-lead">카드 중 하나를 눌러 뒤집어 보세요.</p>
+
+    <div class="cards" id="cards"></div>
+
+    <div id="s1-write" style="display:none">
+      <div class="box soft">
+        <b id="s1-card-name"></b>을(를) 느꼈던 한 순간을 써 보세요. 어떤 말을 써도 괜찮아요. 평소 쓰던 대로 자유롭게 쓰면 돼요.
+      </div>
+      <textarea id="t1" placeholder="여기에 써 보세요."></textarea>
+      <div class="meta"><span>30자 이상 써야 넘어갈 수 있어요.</span><span id="t1-count">0자</span></div>
+      <div class="actions">
+        <span class="hint" id="h1"></span>
+        <button id="btn-1" disabled>다 썼어요</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2단계 -->
+  <section class="screen" id="s-2">
+    <div class="step-label">2단계 · 자주 쓰는 표현 · 약 1분</div>
+    <h2><span id="s2-card"></span>, 말로 설명한다면?</h2>
+    <p class="lead">이 감정을 말로 설명할 때 자주 쓰는 느낌이나 상태 표현을 5개 적어 주세요.<br>오래 고민하지 말고, 먼저 떠오르는 순서대로 적으면 돼요.</p>
+    <div class="box soft small" style="margin-top:0">예) '피곤함'이라면 → 지친다, 나른하다, 무겁다, 축 처진다, 귀찮다</div>
+    <div class="box">
+      <span class="field-label" style="margin-top:0">표현 1</span><input type="text" class="w-in" maxlength="15">
+      <span class="field-label">표현 2</span><input type="text" class="w-in" maxlength="15">
+      <span class="field-label">표현 3</span><input type="text" class="w-in" maxlength="15">
+      <span class="field-label">표현 4</span><input type="text" class="w-in" maxlength="15">
+      <span class="field-label">표현 5</span><input type="text" class="w-in" maxlength="15">
+    </div>
+    <div class="actions">
+      <span class="hint" id="h2"></span>
+      <button id="btn-2" disabled>다음</button>
+    </div>
+  </section>
+
+  <!-- 3단계 -->
+  <section class="screen" id="s-3">
+    <div class="step-label">3단계 · 내 표현 없이 다시 쓰기 · 약 7분</div>
+    <h2 id="s3-title">방금 적은 표현 없이 다시 써 보세요</h2>
+    <p class="lead">1단계 글이 미리 들어가 있어요. 빨갛게 표시된 금지어를 빼고 고쳐 쓰면 돼요.</p>
+
+    <div class="box">
+      <h3>금지어</h3>
+      <div class="chips" id="ban3"></div>
+      <p class="small" style="margin:8px 0 0">모양이 바뀐 말도 함께 찾아요. 예) 초조하다 → 초조해, 초조했다 · 설렌다 → 설레, 설렘 · 두근거리다 → 두근두근, 두근댔다</p>
+      <p class="small" style="margin:6px 0 0"><b style="color:var(--red)">빨간 표시</b>는 금지어라서 고쳐야 넘어갈 수 있어요. <b style="color:#8a6a00">노란 표시</b>는 다른 낱말 안에 글자만 겹친 것일 수 있어 표시만 하고 잠그지 않아요. 자동 검사가 모든 형태를 잡지는 못하니, 비슷한 말도 스스로 피해 보세요.</p>
+    </div>
+
+    <textarea id="t3"></textarea>
+    <div class="meta"><span>30자 이상, 1단계 글에서 10자 이상 고쳐 써야 해요.</span><span id="t3-count">0자</span></div>
+    <p class="small ex-line" id="ex3"></p>
+    <span class="field-label">미리보기 (빨강: 금지어 · 노랑: 확인 필요)</span>
+    <div class="preview" id="p3"></div>
+    <div class="status" id="st3"></div>
+
+    <details>
+      <summary>1단계에 쓴 글 보기</summary>
+      <div class="box textblock" id="ref1"></div>
+    </details>
+
+    <div class="actions">
+      <span class="hint" id="h3"></span>
+      <button id="btn-3" disabled>다 썼어요</button>
+    </div>
+  </section>
+
+  <!-- 4단계 -->
+  <section class="screen" id="s-4">
+    <div class="step-label">4단계 · 한 장면으로 쓰기 · 약 10분</div>
+    <h2>이제 감정을 이름으로 부를 수 없어요</h2>
+    <p class="lead">감정 이름 대신, 그 순간의 장소·사물·행동으로 감정이 보이게 써 보세요.</p>
+
+    <div class="box">
+      <h3>3단계 글을 다시 보면</h3>
+      <div class="textblock" id="p3-review"></div>
+      <p class="status" id="review-msg" style="margin-top:10px"></p>
+    </div>
+
+    <div class="box">
+      <h3>① 장면 재료 먼저 정하기</h3>
+      <p class="small" style="margin:0 0 10px">세 칸을 한 단어씩 채우고, 이 세 단어가 모두 들어가게 본문을 쓰세요. 모양을 바꿔 써도 괜찮아요(걷다 → 걸었다). 자동으로 못 찾으면 아래 체크 목록에서 직접 확인하면 돼요.</p>
+      <div class="mat">
+        <div><label>장소 <span class="ex" id="ex-place">예) 강의실</span></label><input type="text" id="m-place" maxlength="15"></div>
+        <div><label>사물 <span class="ex" id="ex-thing">예) 대본</span></label><input type="text" id="m-thing" maxlength="15"></div>
+        <div><label>행동 <span class="ex" id="ex-act">예) 접었다</span></label><input type="text" id="m-act" maxlength="15"></div>
+      </div>
+      <p class="status bad" id="m-msg"></p>
+    </div>
+
+    <div class="box">
+      <h3>② 금지어</h3>
+      <div class="chips" id="ban4"></div>
+      <p class="small" style="margin:8px 0 0"><b style="color:var(--red)">빨간 표시</b>는 금지어라서 고쳐야 넘어갈 수 있어요. <b style="color:#8a6a00">노란 표시</b>는 다른 낱말 안에 글자만 겹쳤거나, 안심(고기)처럼 뜻이 여럿인 말이라 표시만 해요.</p>
+      <details>
+        <summary>금지된 감정 단어 전체 보기</summary>
+        <div class="chips" id="emo-all" style="margin-top:10px"></div>
+      </details>
+    </div>
+
+    <h3 style="margin-top:20px">③ 한 장면으로 쓰기</h3>
+    <textarea id="t4"></textarea>
+    <div class="meta"><span>50자 이상, 3단계 글에서 10자 이상 고쳐 써야 해요.</span><span id="t4-count">0자</span></div>
+    <p class="small ex-line" id="ex4"></p>
+    <span class="field-label">미리보기 (빨강: 금지어 · 노랑: 확인 필요)</span>
+    <div class="preview" id="p4"></div>
+    <div class="status" id="st4"></div>
+    <ul class="check" id="chk4"></ul>
+
+    <div class="actions">
+      <span class="hint" id="h4"></span>
+      <button id="btn-4" disabled>다 썼어요</button>
+    </div>
+  </section>
+
+  <!-- 5단계 -->
+  <section class="screen" id="s-5">
+    <div class="step-label">5단계 · 나란히 비교하기 · 약 5분</div>
+    <h2>처음 글과 마지막 글을 나란히 보세요</h2>
+    <p class="lead">무엇이 달라졌나요?</p>
+
+    <div class="two">
+      <div class="box"><div class="pane-title">1단계 · 처음 쓴 글</div><div class="textblock" id="cmp1"></div></div>
+      <div class="box"><div class="pane-title">4단계 · 마지막 글</div><div class="textblock" id="cmp4"></div></div>
+    </div>
+
+    <div class="box">
+      <h3>① 마지막 글에서 가장 달라진 문장 하나를 고르세요</h3>
+      <div id="sents"></div>
+    </div>
+
+    <div class="box">
+      <h3>② 이 문장 덕분에 읽는 사람이 새로 볼 수 있게 된 것은 무엇인가요?</h3>
+      <p class="small" style="margin:0 0 8px">처음 글에서는 보이지 않았는데, 이제 눈앞에 그려지는 것을 써 보세요.</p>
+      <textarea id="t5" style="min-height:110px"></textarea>
+      <div class="meta"><span>15자 이상</span><span id="t5-count">0자</span></div>
+    </div>
+
+    <div class="actions">
+      <span class="hint" id="h5"></span>
+      <button id="btn-5" disabled>마치기</button>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="screen" id="s-end">
+    <div class="step-label">다 썼어요</div>
+    <h2>감정의 이름 없이도,<br>감정이 보였나요?</h2>
+    <p class="lead">아래 글을 복사해서 런어스 과제 게시판에 붙여 넣어 제출하세요.</p>
+
+    <div class="final" id="final"></div>
+    <div class="actions">
+      <span class="copied" id="copied"></span>
+      <button class="ghost" id="btn-restart">처음부터 다시</button>
+      <button id="btn-copy">글 복사하기</button>
+    </div>
+    <p class="credit" id="credit-end" style="margin-top:28px;text-align:right"></p>
+  </section>
+
+</div>
+
+<!-- 반전 화면 -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-big">
+  <div class="inner">
+    <div class="tag" id="ov-tag"></div>
+    <p class="big" id="ov-big"></p>
+    <p class="sub" id="ov-sub"></p>
+    <div class="chips" id="ov-chips"></div>
+    <button id="ov-btn">확인</button>
+  </div>
+</div>
+
+<script>
+/* ===== 만든 사람 (첫 화면과 마지막 화면에 표시) ===== */
+const CREATOR = "고민중이조 · 이재영, 유민준, 안성빈";
+
+/* ===== 감정 카드 ===== */
+const CARDS = ["기다림","긴장","후회","반가움","그리움","서운함","부끄러움","안도","질투","억울함","외로움","설렘"];
+
+/* ===== 4단계에서 금지되는 감정 단어 목록 =====
+   - 적힌 글자가 이어서 나오면 금지 (예: '슬프' → 슬프다·슬픈·슬프게)
+   - 앞에 ^가 붙은 말은 낱말 맨 앞에서 시작할 때만 금지 (예: '^안도' → 안도했다는 금지, 방안도·제안도는 통과)
+   - 앞에 ~가 붙은 말(안심)은 뜻이 여럿인 말: 안심했다·안심되다처럼 감정 활용형이면 빨간색(잠금),
+     안심 스테이크처럼 낱말만 나오면 노란색(표시만)
+   - 추가 단어 출처: 손선주 외(2012), 「한국어 감정표현단어의 추출과 범주화」, 감성과학 15(1), 부록 1 */
+const EMOTION_WORDS = [
+  // 감정 일반
+  "기분","마음","느낌","느껴","느끼","감정",
+  // 기쁨·즐거움
+  "행복","기쁘","기뻐","기뻤","기쁨","신나","신났","즐겁","즐거","좋았","좋아했","싫었","싫어",
+  "감개무량","감격","달갑","대견","만족","속 시원","속이 시원","신명","신바람","유쾌","통쾌","후련","흐뭇","흡족","흥겹","흥겨","희희낙락",
+  // 슬픔·외로움
+  "슬프","슬퍼","슬펐","슬픔","^우울","외롭","외로","허전","공허","그립","그리워","그리웠","그리움",
+  "가련","가슴 아프","가슴 아파","가슴이 아프","가슴이 아파","가슴앓이","가엾","가여","고달프","고달파","고독","괴롭","괴로",
+  "구슬프","구슬퍼","근심","낙담","낙망","낙심","^난처","눈물겹","눈물겨","망연","뭉클","복받치","복받쳐","불쌍","불행",
+  "비참","비탄","^비통","뼈저리","뼈저려","사무치","사무쳐","상실감","서럽","서러","속앓이","송구","숙연","실망","심란","쓸쓸",
+  "아련","안쓰럽","안쓰러","안타깝","안타까","암담","암울","애달프","애달파","애석","애잔","애처롭","애처로","애통","애틋","야속",
+  "외톨이","울적","울컥","^원통","유감","음울","자포자기","적적","절망","좌절","죄책감","주눅","짠하","짠해","찡하","찡해",
+  "착잡","참담","처량","^측은","침울","침통","한스럽","한스러","허무","허탈",
+  // 설렘·긴장·불안·두려움
+  "설레","설렘","설렜","두근","긴장","불안","초조","걱정","^무섭","^무서","두렵","두려","답답",
+  "겁이 나","겁났","겁먹","공포","섬뜩","조마조마","노심초사","질겁","뒤숭숭","위축","염려","전전긍긍",
+  // 놀람·감탄
+  "놀랍","놀라","경악","당혹","당황","기겁","어리둥절","얼떨떨","감탄","곤혹","^신기하","^신기해","감명","전율",
+  // 화·억울함·미움
+  "^화나","^화났","화가 나","화가 났","짜증","억울","^서운","섭섭","속상",
+  "격노","격분","괘씸","굴욕","모멸","모욕","밉","미워","미웠","분개","분노","분통","불만","신경질","약오르","약올라","약이 올",
+  "얄밉","얄미","어이없","어이가 없","언짢","울화","원망","증오","진노","치밀어","흥분","노여",
+  // 싫음·불쾌함
+  "역겹","역겨","꺼림칙","께름칙","찜찜","넌더리","불쾌","경멸","못마땅","정떨어","정이 떨어","한심","가증스러","아니꼽","아니꼬","진저리","떨떠름",
+  // 지루함·흥미
+  "따분","심심","지겹","지겨","지긋지긋","지루","싫증","귀찮","서먹","심드렁","어색","갑갑","재미없","재미가 없",
+  "궁금","흥미","감질","갈망","짜릿","싱숭생숭","맥빠지","맥빠져","맥이 빠지","맥이 빠져",
+  // 후회·부끄러움·민망함
+  "후회","아쉽","아쉬","^미안","부끄럽","부끄러","창피","민망",
+  "겸연쩍","머쓱","멋쩍","무안","쑥스럽","쑥스러","낯뜨겁","낯 뜨겁","낯이 뜨겁","낯간지럽","낯간지러","계면쩍","곤란","^난감",
+  "수치스럽","수치스러","수치심","남부끄럽","남부끄러",
+  // 반가움·안도·뿌듯함·기타
+  "^반갑","^반가","^안도","~안심","다행","편안","뿌듯","벅차","벅찬","벅찼","감동","황홀","덤덤",
+  "^묘하","^묘한","^묘했","질투","부럽","부러워","부러웠"
+];
+
+/* ===== 금지어와 글자가 겹치지만 감정 표현이 아닌 말 (이 안에 걸린 금지어는 통과) ===== */
+const EXCEPTIONS = [
+  "마음껏","마음먹","마음씨","느낌표","느끼하","느끼한","느끼해","느끼했",
+  "괴롭히","괴롭혀","괴롭혔","괴롭힌","괴롭힐","괴롭힘","공포 영화","공포영화","원통형"
+];
+
+/* ===== 한글 자모 단위 검사 =====
+   - 사용자가 적은 단어는 끝의 '다/요'와 마지막 받침(ㄴ·ㄹ·ㅁ·ㅆ)을 떼고 검사해서
+     "설렌다"를 적으면 설레·설렌·설렘·설렜다가 모두 걸리게 함
+   - 감정 단어 목록은 적힌 그대로 검사 */
+const CHO=["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const JUNG=["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+const JONG=["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+
+function decompose(str){
+  const j=[], idx=[], start=[];
+  for(let i=0;i<str.length;i++){
+    const ch=str[i], c=ch.charCodeAt(0);
+    if(c>=0xAC00 && c<=0xD7A3){
+      const s=c-0xAC00, t=s%28;
+      j.push(CHO[Math.floor(s/588)]); idx.push(i); start.push(true);
+      j.push("v"+JUNG[Math.floor((s%588)/28)]); idx.push(i); start.push(false);
+      if(t){ j.push("t"+JONG[t]); idx.push(i); start.push(false); }
+    } else {
+      j.push(ch.toLowerCase()); idx.push(i); start.push(true);
+    }
+  }
+  return {j, idx, start};
+}
+
+/* 참여자가 적은 말은 끝을 떼고 줄기만 남겨 검사 (초조하다 → 초조, 당황스럽다 → 당황, 설렌다 → 설레, 괴롭다 → 괴로) */
+const LOOSE_ENDINGS=["스러워","스러웠","스러운","스럽","해졌","해지","해져","거렸","거려","거리","거린","하","해","했","한","히","함","되","됐","된","돼","댔","대","댄"];
+function makePattern(word, loose){
+  let w=(word||"").trim().replace(/\s+/g," ");
+  let wordStart=false, ambig=false;
+  if(w.startsWith("^")){ wordStart=true; w=w.slice(1); }
+  if(w.startsWith("~")){ ambig=true; w=w.slice(1); }
+  if(!w) return null;
+  const label=w;
+  let cut=false;
+  if(loose){
+    if(w.length>=(loose==="act"?2:3) && /[다요]$/.test(w)) w=w.slice(0,-1);
+    // 두근두근·콩닥콩닥처럼 같은 말이 되풀이되면 한 번만 (두근두근 → 두근)
+    if(w.length>=4 && w.length%2===0 && w.slice(0,w.length/2)===w.slice(w.length/2)){ w=w.slice(0,w.length/2); cut=true; }
+    if(!cut) for(const suf of LOOSE_ENDINGS){
+      if(w.length-suf.length>=2 && w.endsWith(suf)){ w=w.slice(0,-suf.length); cut=true; break; }
+    }
+  }
+  const d=decompose(w).j;
+  if(loose && !cut && w.length>=2 && ["tㄴ","tㄹ","tㅁ","tㅆ","tㅂ"].includes(d[d.length-1])) d.pop();
+  if(d.length<2) return null;
+  // 끝소리가 바뀌는 활용도 잡기: 떨리→떨려·떨렸, 슬프→슬퍼, 아프→아파
+  const alts=[];
+  if(loose && d.length>=2 && d[d.length-2] && !d[d.length-2].startsWith("v")){
+    const last=d[d.length-1];
+    if(last==="vㅣ") alts.push([...d.slice(0,-1),"vㅕ"]);
+    if(last==="vㅡ"){ alts.push([...d.slice(0,-1),"vㅓ"]); alts.push([...d.slice(0,-1),"vㅏ"]); }
+  }
+  return {label, pat:d, wordStart, ambig, alts};
+}
+
+/* 낱말 첫머리에서 일치 → 확실한 금지어(잠금) / 다른 낱말 안에서 일치 → 확인 필요(표시만) */
+function mergeRanges(arr){
+  arr.sort((a,b)=>a[0]-b[0]);
+  const out=[];
+  for(const r of arr){ const last=out[out.length-1]; if(last && r[0]<=last[1]) last[1]=Math.max(last[1],r[1]); else out.push([...r]); }
+  return out;
+}
+function findHits(text, patterns){
+  const d=decompose(text), hard=[], soft=[], found=new Set(), softFound=new Set();
+  const exRanges=[];
+  for(const ex of EXCEPTIONS){ let k=text.indexOf(ex); while(k>-1){ exRanges.push([k,k+ex.length]); k=text.indexOf(ex,k+1); } }
+  for(const p of patterns.flatMap(q=>q?[q,...(q.alts||[]).map(a=>({...q,pat:a}))]:[])){
+    const P=p.pat;
+    for(let i=0;i+P.length<=d.j.length;i++){
+      if(!d.start[i]) continue;
+      let ok=true;
+      for(let k=0;k<P.length;k++){ if(d.j[i+k]!==P[k]){ ok=false; break; } }
+      if(!ok) continue;
+      const a=d.idx[i], b=d.idx[i+P.length-1]+1;
+      if(exRanges.some(([x,y])=>x<=a && b<=y)) continue;
+      const mid = a>0 && /[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9]/.test(text[a-1]);
+      const emoForm = !p.ambig || /^(하|했|해|한|히|되|됐|돼|된|스럽|스러|감)/.test(text.slice(b));
+      if(mid){ if(p.wordStart) continue; soft.push([a,b]); softFound.add(p.label); }
+      else if(!emoForm){ soft.push([a,b]); softFound.add(p.label); }
+      else { hard.push([a,b]); found.add(p.label); }
+    }
+  }
+  // 금지어 바로 뒤에 이어 붙은 같은 말(두근두근의 뒤쪽 '두근')은 앞 금지어와 한 덩어리로 봄
+  let moved=true;
+  while(moved){
+    moved=false;
+    for(let i=soft.length-1;i>=0;i--){
+      if(hard.some(([x,y])=>y===soft[i][0])){ hard.push(soft[i]); soft.splice(i,1); moved=true; }
+    }
+  }
+  const H=mergeRanges(hard);
+  const Sf=mergeRanges(soft).filter(([a,b])=>!H.some(([x,y])=>a<y && x<b));
+  return {ranges:H, soft:Sf, found, softFound};
+}
+function statusOf(r){
+  let cls="good", t="잠기는 금지어는 없어요.";
+  if(r.found.size){ cls="bad"; t=`금지어 ${r.ranges.length}곳이 남아 있어요: ${[...r.found].slice(0,8).join(", ")}${r.found.size>8?" 외":""}`; }
+  if(r.soft.length){
+    if(cls==="good") cls="warn";
+    t+=` 노란 표시 ${r.soft.length}곳은 다른 낱말과 글자가 겹쳤거나 뜻이 여럿인 말이라 잠그지 않았어요. 감정 표현으로 쓴 거라면 고쳐 주세요.`;
+  }
+  return {cls,t};
+}
+
+function esc(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function highlight(text, ranges, soft){
+  const all=[...ranges.map(r=>[r[0],r[1],""]), ...(soft||[]).map(r=>[r[0],r[1],"soft"])].sort((a,b)=>a[0]-b[0]);
+  let out="", pos=0;
+  for(const [a,b,c] of all){
+    if(a<pos) continue;
+    out+=esc(text.slice(pos,a))+(c?'<mark class="soft">':"<mark>")+esc(text.slice(a,b))+"</mark>"; pos=b;
+  }
+  return out+esc(text.slice(pos));
+}
+function len(s){ return s.replace(/\s/g,"").length; }
+/* 앞 단계 글과 비교해 얼마나 고쳐 썼는지 (띄어쓰기·문장부호는 빼고 글자 단위로 비교) */
+const MIN_EDIT=10;   // 앞 단계 글에서 최소 10글자는 고쳐 써야 넘어감 (마침표만 찍고 넘어가기 방지)
+function changeCount(before, after){
+  const clean=t=>[...t.replace(/[\s.,!?…·'"“”‘’()~\-]/g,"")];
+  const a=clean(before), b=clean(after);
+  if(!a.length && !b.length) return 0;
+  let prev=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){
+    const cur=[i];
+    for(let j=1;j<=b.length;j++) cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;
+  }
+  return prev[b.length];
+}
+function changeInfo(before, after){
+  const clean=t=>t.replace(/[\s.,!?…·'"“”‘’()~\-]/g,"").length;
+  const c=changeCount(before,after), base=Math.max(clean(before),clean(after),1);
+  return {c, pct:(c/base*100).toFixed(1)};
+}
+const $=id=>document.getElementById(id);
+
+/* ===== 회색 예시 글 =====
+   main: '긴장' 카드로 실제로 해 본 판의 글 / alt: '긴장' 카드를 뽑은 사람에게 대신 보여 줄 '기다림' 예시 */
+const EXAMPLES = {
+  main:{ card:"긴장",
+    t1:"조별 발표 날, 우리 조가 마지막 순서였다. 앞 조가 끝날 때마다 점점 긴장되고 손이 떨렸다. 첫 문장부터 버벅거릴까 봐 불안해서 머릿속이 하얘지는 느낌이었다.",
+    t3:"조별 발표 날, 우리 조가 마지막 순서였다. 앞 조가 끝날 때마다 가슴이 조마조마했다. 첫 문장부터 버벅거릴까 봐 걱정돼서 머릿속이 하얘지는 느낌이었다.",
+    mats:["강의실","대본","접었다"],
+    t4:"강의실 맨 앞줄에서 대본을 접었다 폈다 했다. 손이 닿던 모서리가 축축하게 젖어 흐물흐물해졌다. 앞 조가 이상입니다 하고 고개를 숙이자, 첫 문장이 통째로 생각나지 않았다.",
+    t5:"긴장된다는 말 대신 젖은 대본 모서리를 보여 주니, 발표 직전까지 대본을 붙잡고 있던 모습이 그려진다." },
+  alt:{ card:"기다림",
+    t1:"정류장에서 친구를 기다리는데 연락이 없었다. 전화도 안 받아서 점점 초조하고 답답했다. 무슨 일이 생긴 건 아닌지 불안했다.",
+    t3:"정류장에서 친구를 기다리는데 연락이 없었다. 전화도 안 받아서 속이 타는 느낌이었다. 무슨 일이 생긴 건 아닌지 걱정됐다.",
+    mats:["정류장","휴대폰","켰다"],
+    t4:"정류장 전광판의 도착 시간이 세 번 바뀌었다. 휴대폰 화면을 켰다 끄기를 반복했지만, 보낸 메시지 옆 숫자 1은 그대로였다. 그사이 버스가 두 대 지나갔다.",
+    t5:"답답했다는 말 대신 켰다 껐다 하는 휴대폰 화면을 보여 주니, 얼마나 오래 기다렸는지가 보인다." }
+};
+function applyExamples(){
+  const ex = S.card===EXAMPLES.main.card ? EXAMPLES.alt : EXAMPLES.main;
+  const tag = `('${ex.card}' 카드 예시)`;
+  $("t1").placeholder = `여기에 써 보세요.\n\n예) ${ex.t1}`;
+  $("t3").placeholder = `예) ${ex.t3}`;
+  $("t4").placeholder = `예) ${ex.t4}`;
+  $("t5").placeholder = `예) ${ex.t5}`;
+  $("ex3").textContent = `예) ${ex.t3} ${tag}`;
+  $("ex4").textContent = `예) ${ex.t4} ${tag}`;
+  $("ex-place").textContent = `예) ${ex.mats[0]}`;
+  $("ex-thing").textContent = `예) ${ex.mats[1]}`;
+  $("ex-act").textContent = `예) ${ex.mats[2]}`;
+}
+
+/* ===== 상태 ===== */
+const S={ card:"", t1:"", words:[], t3:"", mats:{}, t4:"", chosen:"", t5:"", started:false, done:false };
+let banPat3=[], banPat4=[], emoPat=[];
+
+/* ===== 화면 전환·진행 표시·타이머 ===== */
+function show(id, stage){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+  document.querySelectorAll("#progress span").forEach((s,i)=>s.classList.toggle("on", stage && i<stage));
+}
+function overlay(tag,big,sub,chipsHtml,btn,cb){
+  $("ov-tag").textContent=tag; $("ov-big").textContent=big; $("ov-sub").textContent=sub;
+  $("ov-chips").innerHTML=chipsHtml||""; $("ov-btn").textContent=btn;
+  $("overlay").classList.add("show"); $("overlay").scrollTop=0;
+  setTimeout(()=>$("ov-btn").focus(),50);
+  $("ov-btn").onclick=()=>{ $("overlay").classList.remove("show"); cb&&cb(); };
+}
+
+/* ===== 첫 화면 ===== */
+$("credit-intro").textContent="만든 사람: "+CREATOR;
+$("credit-end").textContent="만든 사람: "+CREATOR;
+$("btn-start").onclick=()=>{ S.started=true; buildCards(); show("s-1",1); };
+
+/* ===== 1단계 ===== */
+function buildCards(){
+  const pool=[...CARDS].sort(()=>Math.random()-.5).slice(0,8);
+  const box=$("cards"); box.innerHTML=""; box.classList.remove("done");
+  pool.forEach((name,i)=>{
+    const c=document.createElement("button"); c.type="button"; c.className="c";
+    c.setAttribute("aria-label",`카드 ${i+1} 뒤집기`);
+    c.innerHTML=`<span class="in" aria-hidden="true"><span class="f"><span class="seal">?</span></span><span class="b">${name}</span></span>`;
+    c.onclick=()=>{
+      if(box.classList.contains("done")) return;
+      c.classList.add("flip"); box.classList.add("done"); S.card=name; applyExamples();
+      c.setAttribute("aria-label",`뽑은 카드: ${name}`);
+      box.querySelectorAll(".c").forEach(x=>{ if(x!==c) x.disabled=true; });
+      setTimeout(()=>{
+        $("s1-title").textContent=`감정 카드: ${name}`;
+        $("s1-lead").textContent="이 감정을 주제로 첫 글을 써 볼게요.";
+        $("s1-card-name").textContent=`'${name}'`;
+        $("s1-write").style.display="block"; $("t1").focus();
+      },650);
+    };
+    box.appendChild(c);
+  });
+}
+$("t1").addEventListener("input",()=>{
+  const v=$("t1").value, n=len(v);
+  $("t1-count").textContent=n+"자";
+  $("btn-1").disabled=n<30;
+  $("h1").textContent=n<30?`${30-n}자 더 써 주세요`:"";
+});
+$("btn-1").onclick=()=>{ S.t1=$("t1").value.trim(); $("s2-card").textContent=`'${S.card}'`; show("s-2",2); document.querySelector(".w-in").focus(); };
+
+/* ===== 2단계 ===== */
+document.querySelectorAll(".w-in").forEach(inp=>inp.addEventListener("input",check2));
+function check2(){
+  const ws=[...document.querySelectorAll(".w-in")].map(i=>i.value.trim());
+  let msg="";
+  if(ws.some(w=>!w)) msg="다섯 칸을 모두 채워 주세요";
+  else if(new Set(ws).size<5) msg="서로 다른 표현 5개를 적어 주세요";
+  else if(ws.some(w=>!makePattern(w,true))) msg="너무 짧은 표현이 있어요. 두 글자 이상으로 적어 주세요";
+  $("h2").textContent=msg; $("btn-2").disabled=!!msg;
+}
+/* 2단계에 적어도 금지하지 않는 말: 감정이 아니라 몸의 반응·행동이라 장면 묘사에 필요함 */
+function isBodyWord(w){
+  const t=w.replace(/\s+/g," ").trim();
+  return /^(눈물|한숨|식은땀|땀|울음|웃음|미소|소름|하품|눈시울)/.test(t)
+      || /^(울|웃|운)(다|는다|었다|었어|어|고|음)?$/.test(t);
+}
+$("btn-2").onclick=()=>{
+  S.words=[...document.querySelectorAll(".w-in")].map(i=>i.value.trim());
+  S.freeWords=S.words.filter(isBodyWord);
+  S.banWords=S.words.filter(w=>!isBodyWord(w));
+  banPat3=S.banWords.map(w=>makePattern(w,true));
+  const chips=S.banWords.map(w=>`<span class="chip ban"><span class="w">${esc(w)}</span></span>`).join("");
+  const freeNote=S.freeWords.length?` ${S.freeWords.join(", ")}처럼 몸의 반응은 장면을 만드는 말이라 금지하지 않아요.`:"";
+  overlay("규칙이 바뀝니다 · 1/2",`방금 적은 표현 ${S.banWords.length}개는\n이제 금지어예요`,"가장 먼저 떠오른 말은 그만큼 익숙한 말이에요. 이 금지어 없이 다시 써 보세요."+freeNote,
+    chips,"다시 쓰러 가기",()=>{
+      $("ref1").textContent=S.t1;
+      $("t3").value=S.t1; update3();
+      show("s-3",3); $("t3").focus();
+    });
+};
+
+/* ===== 3단계 ===== */
+$("t3").addEventListener("input",update3);
+function update3(){
+  const v=$("t3").value, n=len(v), r=findHits(v,banPat3);
+  const ch3=changeInfo(S.t1,v);
+  $("t3-count").textContent=`${n}자 · 고친 글자 ${ch3.c}자 (참고: 전체의 ${ch3.pct}%)`;
+  $("ban3").innerHTML=S.banWords.map(w=>`<span class="chip ${r.found.has(w)?"hit":"ban"}"><span class="w">${esc(w)}</span></span>`).join("");
+  $("p3").innerHTML=v?highlight(v,r.ranges,r.soft):"여기에 쓴 글이 보여요.";
+  $("p3").classList.toggle("empty",!v);
+  $("t3").classList.toggle("bad",r.found.size>0);
+  const st=$("st3");
+  const so=statusOf(r); st.className="status "+so.cls; st.textContent=so.t;
+  let msg="";
+  if(r.found.size) msg="빨간 금지어를 모두 빼 주세요";
+  else if(n<30) msg=`${30-n}자 더 써 주세요`;
+  else if(ch3.c<MIN_EDIT) msg=`1단계 글에서 더 고쳐 써 주세요 (지금 ${ch3.c}자, ${MIN_EDIT}자 이상)`;
+  $("h3").textContent=msg; $("btn-3").disabled=!!msg;
+}
+$("btn-3").onclick=()=>{
+  S.t3=$("t3").value.trim();
+  emoPat=EMOTION_WORDS.map(w=>makePattern(w,false));
+  const cardPat=makePattern(S.card,true);
+  if(cardPat){ cardPat.label=S.card; cardPat.wordStart=true; }
+  banPat4=[...banPat3, ...emoPat, cardPat];
+  overlay("규칙이 바뀝니다 · 2/2","이제 감정의 이름 자체를\n쓸 수 없어요",
+    "기쁘다, 슬프다, 설렌다, 마음, 기분… 감정을 직접 부르는 말은 모두 쓸 수 없어요. 대신 그 순간의 장소·사물·행동으로 감정이 보이게 써 보세요.",
+    `<span class="chip ban"><span class="w">${esc(S.card)}</span></span><span class="chip ban"><span class="w">감정 단어 ${EMOTION_WORDS.length}개</span></span>`,
+    "장면 쓰러 가기",()=>{ setup4(); show("s-4",4); });
+};
+
+/* ===== 4단계 ===== */
+function setup4(){
+  // 3단계 글에서 감정 단어 찾아 보여 주기
+  const r=findHits(S.t3,banPat4.slice(banPat3.length));
+  $("p3-review").innerHTML=highlight(S.t3,r.ranges,r.soft);
+  const msg=$("review-msg");
+  if(r.ranges.length){
+    msg.className="status bad";
+    msg.textContent=`금지어를 피하려고 쓴 말 중 ${r.ranges.length}곳이 결국 감정의 이름이었어요.`;
+  } else {
+    msg.className="status good";
+    msg.textContent="3단계 글에는 감정 이름이 하나도 없네요. 이번에는 장면 재료를 넣어 더 또렷하게 만들어 봐요.";
+  }
+  $("ban4").innerHTML=
+    S.banWords.map(w=>`<span class="chip ban"><span class="w">${esc(w)}</span></span>`).join("")+
+    `<span class="chip ban"><span class="w">${esc(S.card)}</span><span class="new">NEW</span></span>`+
+    `<span class="chip ban"><span class="w">감정 단어 ${EMOTION_WORDS.length}개</span><span class="new">NEW</span></span>`;
+  $("emo-all").innerHTML=EMOTION_WORDS.map(w=>`<span class="chip">${esc(w.replace(/^[\^~]/,""))}</span>`).join("");
+  $("t4").value=S.t3; update4();
+}
+S.manual={place:false,thing:false,act:false};
+["place","thing","act"].forEach(k=>$("m-"+k).addEventListener("input",()=>{ S.manual[k]=false; update4(); }));
+$("t4").addEventListener("input",()=>{ S.manual={place:false,thing:false,act:false}; update4(); });
+$("chk4").addEventListener("change",e=>{ const k=e.target.dataset.k; if(k){ S.manual[k]=e.target.checked; update4(); } });
+function update4(){
+  const v=$("t4").value, n=len(v);
+  const mats={place:$("m-place").value.trim(), thing:$("m-thing").value.trim(), act:$("m-act").value.trim()};
+  const names={place:"장소",thing:"사물",act:"행동"};
+  // 재료 칸 검사
+  let mMsg=[];
+  for(const k in mats){
+    const inp=$("m-"+k), bad=mats[k] && findHits(mats[k],banPat4).found.size>0;
+    inp.classList.toggle("bad",bad);
+    if(bad) mMsg.push(`${names[k]} 칸에 금지어가 들어 있어요`);
+  }
+  $("m-msg").textContent=mMsg.join(" · ");
+  // 본문 검사
+  const r=findHits(v,banPat4);
+  const ch4=changeInfo(S.t3,v);
+  $("t4-count").textContent=`${n}자 · 고친 글자 ${ch4.c}자 (참고: 전체의 ${ch4.pct}%)`;
+  $("p4").innerHTML=v?highlight(v,r.ranges,r.soft):"여기에 쓴 글이 보여요.";
+  const so=statusOf(r); $("st4").className="status "+so.cls; $("st4").textContent=v?so.t:"";
+  $("p4").classList.toggle("empty",!v);
+  $("t4").classList.toggle("bad",r.found.size>0);
+  const has=k=>{ const p=makePattern(mats[k], k==="act"?"act":true); if(!p) return false; const h=findHits(v,[p]); return h.ranges.length+h.soft.length>0; };
+  const items=[{t:"재료 세 칸을 모두 채웠다", ok:!!(mats.place&&mats.thing&&mats.act&&!mMsg.length)}];
+  for(const k of ["place","thing","act"]){
+    const auto=!!(mats[k] && has(k));
+    items.push({t:`${names[k]}${mats[k]?` '${mats[k]}'`:""} → 본문에 넣기`, ok:auto || (!!mats[k] && S.manual[k]), k, auto, filled:!!mats[k]});
+  }
+  items.push({t:r.found.size?`금지어 ${r.ranges.length}곳 남음`:"잠기는 금지어가 없다", ok:r.found.size===0});
+  items.push({t:`50자 이상, 3단계 글에서 ${MIN_EDIT}자 이상 고쳐 쓰기 (지금 ${ch4.c}자)`, ok:n>=50 && ch4.c>=MIN_EDIT});
+  $("chk4").innerHTML=items.map(it=>{
+    let extra="";
+    if(it.k && it.filled && !it.auto){
+      extra=`<label class="manual"><input type="checkbox" data-k="${it.k}" ${S.manual[it.k]?"checked":""}> 모양을 바꿔 써서 자동으로 못 찾았어요. 본문에 넣은 걸 직접 확인했어요 (본문을 고치면 다시 체크해야 해요)</label>`;
+    }
+    return `<li class="${it.ok?"ok":""}">${esc(it.t)}${extra}</li>`;
+  }).join("");
+  const firstBad=items.find(it=>!it.ok);
+  $("h4").textContent=firstBad?"체크 항목을 모두 채워 주세요":"";
+  $("btn-4").disabled=!!firstBad;
+}
+$("btn-4").onclick=()=>{
+  S.t4=$("t4").value.trim();
+  S.mats={place:$("m-place").value.trim(), thing:$("m-thing").value.trim(), act:$("m-act").value.trim()};
+  setup5(); show("s-5",5);
+};
+
+/* ===== 5단계 ===== */
+function splitSentences(t){
+  return (t.match(/[^.!?。…\n]+[.!?。…]*["”’']?/g)||[]).map(s=>s.trim()).filter(s=>len(s)>0);
+}
+function setup5(){
+  $("cmp1").textContent=S.t1; $("cmp4").textContent=S.t4;
+  const box=$("sents"); box.innerHTML="";
+  splitSentences(S.t4).forEach(s=>{
+    const b=document.createElement("button"); b.className="sent"; b.textContent=s;
+    b.onclick=()=>{ box.querySelectorAll(".sent").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); S.chosen=s; update5(); };
+    box.appendChild(b);
+  });
+  S.chosen=""; update5();
+}
+$("t5").addEventListener("input",update5);
+function update5(){
+  const n=len($("t5").value);
+  $("t5-count").textContent=n+"자";
+  let msg="";
+  if(!S.chosen) msg="문장 하나를 골라 주세요";
+  else if(n<15) msg=`${15-n}자 더 써 주세요`;
+  $("h5").textContent=msg; $("btn-5").disabled=!!msg;
+}
+$("btn-5").onclick=()=>{
+  S.t5=$("t5").value.trim(); S.done=true;
+  $("final").textContent=buildFinal(); $("copied").textContent="";
+  show("s-end",0);
+};
+
+/* ===== 결과 ===== */
+function buildFinal(){
+  return [
+    "[이름 없는 감정]",
+    `감정 카드: ${S.card}`,
+    `내가 적은 표현(금지어): ${S.banWords.join(", ")}`+(S.freeWords.length?` / 금지하지 않은 몸의 반응: ${S.freeWords.join(", ")}`:""),
+    `장면 재료: 장소 ${S.mats.place} / 사물 ${S.mats.thing} / 행동 ${S.mats.act}`,
+    "",
+    "■ 1단계 · 처음 쓴 글",
+    S.t1,
+    "",
+    "■ 4단계 · 마지막 글",
+    S.t4,
+    "",
+    "■ 가장 달라진 문장",
+    S.chosen,
+    "",
+    "■ 읽는 사람이 새로 볼 수 있게 된 것",
+    S.t5
+  ].join("\n");
+}
+$("btn-copy").onclick=async()=>{
+  const text=buildFinal();
+  let ok=false;
+  try{ await navigator.clipboard.writeText(text); ok=true; }catch(e){}
+  if(!ok){
+    const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ ok=document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  $("copied").textContent=ok?"복사됐어요. 게시판에 붙여 넣으세요.":"복사가 안 됐어요. 위 글을 직접 드래그해서 복사해 주세요.";
+};
+/* 처음부터 다시: 새로고침 없이 화면과 입력을 비움 (링크로 열린 화면에서도 동작) */
+$("btn-restart").onclick=()=>{
+  document.querySelectorAll("textarea, input[type=text]").forEach(el=>{ el.value=""; el.classList.remove("bad"); });
+  Object.assign(S,{card:"",t1:"",words:[],banWords:[],freeWords:[],t3:"",mats:{},t4:"",chosen:"",t5:"",started:false,done:false,manual:{place:false,thing:false,act:false}});
+  $("s1-title").textContent="감정 카드 한 장을 뽑으세요";
+  $("s1-lead").textContent="카드 중 하나를 눌러 뒤집어 보세요.";
+  $("s1-write").style.display="none"; $("btn-1").disabled=true; $("t1-count").textContent="0자"; $("h1").textContent="";
+  $("btn-2").disabled=true; $("h2").textContent=""; $("t5-count").textContent="0자"; $("copied").textContent="";
+  show("s-intro",0);
+};
+
+/* 게임 도중 창을 닫으려 하면 경고 */
+window.addEventListener("beforeunload",e=>{ if(S.started && !S.done){ e.preventDefault(); e.returnValue=""; } });
+</script>
+</body>
+</html>
